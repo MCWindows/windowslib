@@ -1,8 +1,10 @@
 package com.hiroto99.windowslib.core.autodatagen;
 
 import com.hiroto99.windowslib.util.lookups.*;
-import net.minecraft.advancements.criterion.*;
-import net.minecraft.advancements.criterion.EntityPredicate.Builder;
+import net.minecraft.advancements.predicates.*;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
+import net.minecraft.advancements.predicates.entity.EntityPredicate.Builder;
+import net.minecraft.advancements.predicates.entity.EntityTypePredicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
