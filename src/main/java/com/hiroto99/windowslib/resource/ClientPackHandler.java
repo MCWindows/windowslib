@@ -50,8 +50,13 @@ public class ClientPackHandler {
                 // 登録されたパッケージパスごとにReflectionsを生成してスキャン
                 Reflections reflections = new Reflections(packagePath);
                 var virtualTextureClasses = reflections.getSubTypesOf(VirtualTexture.class);
-                ClientPackHandler.virtualTextureClasses.addAll(virtualTextureClasses);
-                WindowsLib.LOGGER.info("Loaded {} virtual texture classes", virtualTextureClasses.size());
+                for (Class<? extends VirtualTexture> virtualTextureClass : virtualTextureClasses) {
+                    if (virtualTextureClass.isInterface()) {
+                        continue;
+                    }
+                    ClientPackHandler.virtualTextureClasses.add(virtualTextureClass);
+                }
+                WindowsLib.LOGGER.info("Loaded {} virtual texture classes", ClientPackHandler.virtualTextureClasses.size());
             } catch (Exception e) {
                 System.err.println("Failed to scan package for VirtualTextures: " + packagePath);
                 e.printStackTrace();

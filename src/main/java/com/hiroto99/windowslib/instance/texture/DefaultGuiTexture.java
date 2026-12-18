@@ -1,6 +1,8 @@
 package com.hiroto99.windowslib.instance.texture;
 
+import com.hiroto99.windowslib.WindowsLib;
 import com.hiroto99.windowslib.resource.VirtualTexture;
+import com.hiroto99.windowslib.resource.VirtualTextureFromBase64;
 import com.hiroto99.windowslib.util.list.List2D;
 import net.minecraft.resources.Identifier;
 
@@ -12,7 +14,7 @@ import java.io.IOException;
 import java.util.Base64;
 
 /** Original 256x256 GUI image embedded as pixel data. */
-public final class DefaultGuiTexture implements VirtualTexture {
+public final class DefaultGuiTexture implements VirtualTextureFromBase64 {
     private static final String PNG_BASE64 =
             "iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMA"
             + "AA7DAcdvqGQAAAGHaVRYdFhNTDpjb20uYWRvYmUueG1wAAAAAAA8P3hwYWNrZXQgYmVnaW49J++7vycgaWQ9J1c1TTBNcENlaGlI"
@@ -37,25 +39,12 @@ public final class DefaultGuiTexture implements VirtualTexture {
             + "RK5CYII=";
 
     @Override
-    public List2D<Color> getTexturePixels() {
-        try {
-            byte[] png = Base64.getDecoder().decode(PNG_BASE64);
-            BufferedImage image = ImageIO.read(new ByteArrayInputStream(png));
-            if (image == null) throw new IOException("Invalid embedded PNG");
-            List2D<Color> pixels = new List2D<>(image.getWidth(), image.getHeight());
-            for (int y = 0; y < image.getHeight(); y++) {
-                for (int x = 0; x < image.getWidth(); x++) {
-                    pixels.set(x, y, new Color(image.getRGB(x, y), true));
-                }
-            }
-            return pixels;
-        } catch (IOException e) {
-            throw new IllegalStateException("Failed to load embedded GUI texture", e);
-        }
+    public String getBase64() {
+        return PNG_BASE64;
     }
 
     @Override
     public Identifier getLocation() {
-        return Identifier.fromNamespaceAndPath("windowslib", "textures/gui/default_gui.png");
+        return Identifier.fromNamespaceAndPath(WindowsLib.MODID, "textures/gui/default_gui.png");
     }
 }
