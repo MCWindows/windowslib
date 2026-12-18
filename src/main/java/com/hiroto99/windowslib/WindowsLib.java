@@ -4,6 +4,7 @@ import com.hiroto99.windowslib.core.simplecommand.CommandManager;
 import com.hiroto99.windowslib.core.simplepacket.PacketManager;
 import com.hiroto99.windowslib.datagen.AutoDataGenProvider;
 import com.hiroto99.windowslib.modify.ModifyRegister;
+import com.hiroto99.windowslib.resource.ClientPackHandler;
 import com.hiroto99.windowslib.worldgen.ModBiomeModifiers;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import org.slf4j.Logger;
@@ -46,5 +47,6 @@ public class WindowsLib {
         PacketManager.register(modPackagePath);
         CommandManager.register(modPackagePath);
         ModifyRegister.register(modPackagePath);
+        ClientPackHandler.register(modPackagePath);
     }
 }

@@ -65,6 +65,9 @@ public class AutoDataGenProvider {
         generator.addProvider(true, new UniversalAutoTagForCustomTagProvider(packOutput, lookupProvider));
     }
 
+    /**
+     * スキャン対象のパッケージパスを動的に追加する
+     */
     public static void register(String modPackagePath) {
         ModIDs.add(modPackagePath);
     }

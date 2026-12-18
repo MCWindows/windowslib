@@ -1,6 +1,7 @@
 package com.hiroto99.windowslib.util.list;
 
 import java.util.*;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collector;
 import java.util.stream.Stream;
@@ -551,15 +552,108 @@ public class List2D<V> implements Iterable<List2D.Entry<V>> {
 
     // --- fill 系（領域操作）
     /**
+     * 指定された中心座標から指定した半径（ユークリッド距離）以内にあるマスを、指定された値で埋めます。
+     *
+     * <p>中心座標から各マスの座標までの距離が {@code radius} 以下（{@code dx^2 + dy^2 <= radius^2}）である
+     * すべてのマスが対象になります。グリッドの範囲外にはみ出す部分は無視され、範囲内のマスのみが更新されます。</p>
+     *
+     * <p>指定された {@code value} が {@code null} の場合、範囲内のマスはクリア（未登録状態）されます。</p>
+     *
+     * @param center 円の中心となる座標（{@code null} 不可）
+     * @param radius 塗りつぶす半径（0以上。小数指定も可能）
+     * @param value 範囲内の座標に設定する値（{@code null} 可）
+     * @throws NullPointerException {@code center} が {@code null} の場合
+     * @throws IllegalArgumentException {@code radius} が負の値（{@code radius < 0}）の場合
+     */
+    public void fill(Index2D center, double radius, V value) {
+        Objects.requireNonNull(center, "center cannot be null");
+        if (radius < 0) {
+            throw new IllegalArgumentException("radius cannot be negative: " + radius);
+        }
+
+        double radiusSq = radius * radius;
+        int minX = Math.max(0, (int) Math.floor(center.x() - radius));
+        int maxX = Math.min(this.width - 1, (int) Math.ceil(center.x() + radius));
+        int minY = Math.max(0, (int) Math.floor(center.y() - radius));
+        int maxY = Math.min(this.height - 1, (int) Math.ceil(center.y() + radius));
+
+        for (int y = minY; y <= maxY; y++) {
+            double dy = y - center.y();
+            double dySq = dy * dy;
+            for (int x = minX; x <= maxX; x++) {
+                double dx = x - center.x();
+                if (dx * dx + dySq <= radiusSq) {
+                    set(x, y, value);
+                }
+            }
+        }
+    }
+
+    /**
+     * 指定された {@code (centerX, centerY)} 座標から指定した半径（ユークリッド距離）以内にあるマスを、
+     * 指定された値で埋めます。
+     *
+     * <p>動作の詳細については {@link #fill(Index2D, double, Object)} を参照してください。</p>
+     *
+     * @param centerX 円の中心となるX座標
+     * @param centerY 円の中心となるY座標
+     * @param radius 塗りつぶす半径（0以上。小数指定も可能）
+     * @param value 範囲内の座標に設定する値（{@code null} 可）
+     * @throws IllegalArgumentException {@code radius} が負の値（{@code radius < 0}）の場合
+     */
+    public void fill(int centerX, int centerY, double radius, V value) {
+        fill(new Index2D(centerX, centerY), radius, value);
+    }
+
+    /**
      * グリッド上の全ての座標を指定された要素で埋めます。
      *
-     * <p>{@code null} でも指定された要素で置き換えます。</p>
-     * @param value 全ての座標に埋める値
+     * <p>すでに値が登録されているマスも、未登録（{@code null}）のマスもすべて指定された要素で上書きされます。
+     * 指定された要素が {@code null} の場合は {@link #clearAll()} と同じ動作になります。</p>
+     *
+     * @param value 全ての座標に埋める値（{@code null} 可）
      */
-    public void fill(V value) {
+    public void fillAll(V value) {
+        if (value == null) {
+            clearAll();
+            return;
+        }
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 set(x, y, value);
+            }
+        }
+    }
+
+    /**
+     * グリッド上の各座標のうち、座標（{@link Index2D}）と現在の値（{@code V}）を用いた条件（{@link BiPredicate}）を
+     * 満たすマスの要素のみを指定された値で置き換えます。
+     *
+     * <p>未登録（空きマス）の座標については、{@code condition} の第2引数（値）に {@code null} が渡されます。
+     * 指定された {@code value} が {@code null} の場合、条件を満たした座標の要素は
+     * クリア（未登録状態）されます。</p>
+     *
+     * <pre>{@code
+     * // 使用例1：座標と現在の値の両方を見て置換する（上段の空きマスだけ埋める）
+     * grid.fillIf((pos, val) -> pos.y() == 0 && val == null, Items.GRAY_STAINED_GLASS_PANE);
+     *
+     * // 使用例2：座標のみを条件にする（第2引数を _ で無視できる：Java 22+）
+     * grid.fillIf((pos, _) -> pos.x() == 0, Items.BARRIER);
+     * }</pre>
+     *
+     * @param condition 座標と現在の値を引数にとり、置き換え対象とするかを判定する条件（{@code null} 不可）
+     * @param value 条件を満たした座標に設定する値（{@code null} 可）
+     * @throws NullPointerException {@code condition} が {@code null} の場合
+     */
+    public void fillIf(BiPredicate<Index2D, V> condition, V value) {
+        Objects.requireNonNull(condition, "condition cannot be null");
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                Index2D pos = new Index2D(x, y);
+                V current = data.get(pos);
+                if (condition.test(pos, current)) {
+                    set(pos, value);
+                }
             }
         }
     }

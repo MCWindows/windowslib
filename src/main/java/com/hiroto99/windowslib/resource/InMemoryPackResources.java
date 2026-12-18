@@ -1,10 +1,13 @@
 package com.hiroto99.windowslib.resource;
 
+import net.minecraft.SharedConstants;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
+import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.resources.IoSupplier;
 import org.jetbrains.annotations.Nullable;
 
@@ -60,8 +63,17 @@ public class InMemoryPackResources implements PackResources {
 
     @Nullable
     @Override
+    @SuppressWarnings("unchecked")
     public <T> T getMetadataSection(MetadataSectionType<T> deserializer) {
-        return null; // Pack.readMetaAndCreate 側でメタデータを生成するため null で問題ありません
+        if (deserializer == PackMetadataSection.CLIENT_TYPE) {
+            // 現在のゲームバージョンに適合するメタデータを自動生成して返す
+            PackMetadataSection meta = new PackMetadataSection(
+                    Component.literal("Dynamic Resources"),
+                    SharedConstants.getCurrentVersion().packVersion(PackType.CLIENT_RESOURCES).minorRange()
+            );
+            return (T) meta;
+        }
+        return null;
     }
 
     @Override

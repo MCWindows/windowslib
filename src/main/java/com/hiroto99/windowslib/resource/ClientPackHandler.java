@@ -1,9 +1,8 @@
 package com.hiroto99.windowslib.resource;
 
-import com.hiroto99.windowslib.util.HelperUtil;
+import com.hiroto99.windowslib.WindowsLib;
 import com.hiroto99.windowslib.util.list.List2D;
 import net.minecraft.client.data.models.model.ModelLocationUtils;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
@@ -21,16 +20,14 @@ import org.reflections.Reflections;
 
 import javax.imageio.ImageIO;
 import java.awt.Color;
-import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
-@EventBusSubscriber(modid = "examplemod", value = Dist.CLIENT)
+@EventBusSubscriber(modid = WindowsLib.MODID, value = Dist.CLIENT)
 public class ClientPackHandler {
 
     // ユーザーが提示してくれた登録用メソッドで使われるセット
@@ -45,7 +42,7 @@ public class ClientPackHandler {
     }
 
     /**
-     * 登録されたすべてのパッケージを一括スキャンしてModifySystemManagerに登録する
+     * 登録されたすべてのパッケージを一括スキャンしてonAddPackFindersに認識させる
      */
     public static void registerAll() {
         for (String packagePath : packagesToScan) {
@@ -53,11 +50,8 @@ public class ClientPackHandler {
                 // 登録されたパッケージパスごとにReflectionsを生成してスキャン
                 Reflections reflections = new Reflections(packagePath);
                 var virtualTextureClasses = reflections.getSubTypesOf(VirtualTexture.class);
-                for (Class<? extends VirtualTexture> clazz : virtualTextureClasses) {
-                    if (!Modifier.isAbstract(clazz.getModifiers()) && !clazz.isInterface()) {
-                        ClientPackHandler.virtualTextureClasses.add(clazz);
-                    }
-                }
+                ClientPackHandler.virtualTextureClasses.addAll(virtualTextureClasses);
+                WindowsLib.LOGGER.info("Loaded {} virtual texture classes", virtualTextureClasses.size());
             } catch (Exception e) {
                 System.err.println("Failed to scan package for VirtualTextures: " + packagePath);
                 e.printStackTrace();
